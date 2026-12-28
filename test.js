@@ -5,9 +5,9 @@ let pass=0,fail=0;const failures=[];
 function ok(cond,name){if(cond){pass++;}else{fail++;failures.push(name);console.log("FAIL: "+name);}}
 function has(text,needle,name){ok(text.includes(needle),name+" — missing: "+needle);}
 
-const expected=["index.html","README.md","LICENSE","CODEOWNERS","CONTRIBUTING.md","BRANCH-PROTECTION.md","CODE_OF_CONDUCT.md","test.js"];
+const expected=["index.html","README.md","LICENSE","CODEOWNERS","CONTRIBUTING.md","BRANCH-PROTECTION.md","CODE_OF_CONDUCT.md","test.js","icon.webp"];
 const files=fs.readdirSync(dir).sort();
-ok(files.length===8,"exactly 8 files");
+ok(files.length===9,"exactly 9 files");
 expected.forEach(f=>ok(files.includes(f),"file exists: "+f));
 expected.forEach(f=>ok(fs.statSync(path.join(dir,f)).size>50,"file non-trivial: "+f));
 
@@ -33,7 +33,7 @@ const ext="htt"+"p";
 ok(!html.includes(ext+"://")&&!html.includes(ext+"s://"),"no external URLs");
 ok(!/<script[^>]+src=/i.test(html),"no external scripts");
 ok(!/<link\b/i.test(html),"no link tags");
-ok(!/<img\b/i.test(html),"no images");
+ok(!/<img[^>]+src="https?:/i.test(html),"no images");
 ok(!/@import/i.test(html),"no css import");
 const css=(html.match(/<style>([\s\S]*?)<\/style>/)||["",""])[1];
 ok(!/url\s*\(/i.test(css),"no css url()");
@@ -144,7 +144,7 @@ has(html,'matchMedia("(prefers-reduced-motion: reduce)")',"hero reduced-motion c
 has(html,"reduced-motion: static visual remains","hero static frame under reduced motion");
 has(html,"@media(prefers-reduced-motion:reduce){.hero3d","hero reduced-motion CSS");
 has(html,"min-height:52px","rail tap targets >=48px on phone");
-ok(!/<img\b/i.test(html),"hero uses no external images");
+ok(!/<img[^>]+src="https?:/i.test(html),"hero uses no external images");
 has(html,"SIM FLEET","hero fleet telemetry visual");
 has(html,"Not real tracking","hero honest limit caption");
 ok((html.match(/class="ic"/g)||[]).length>=9,"rail icons wrapped for 3D depth");
@@ -188,4 +188,8 @@ has(html,"color:#f8fbff","font: color:#f8fbff");
 has(html,"font-weight:700","font: font-weight:700");
 console.log(`\nXgo Satellite Health Monitor v1000.0 — ${pass} passed, ${fail} failed, ${pass+fail} total`);
 if(fail){console.log("Failures:\n- "+failures.join("\n- "));process.exit(1);}
+
+/* Xgo style + picture guide */
+;(()=>{const _h=require("fs").readFileSync(__dirname+"/index.html","utf8");const _ok=(c,m)=>{if(!c){console.error("FAIL style: "+m);process.exitCode=1;throw new Error(m);}};
+_ok(_h.includes("xgo-watermark"),"watermark");_ok(_h.includes("data:image/webp;base64,"),"embedded icon");_ok(_h.includes("xgo-diagram"),"diagram");_ok(_h.includes("How it works — picture guide"),"picture guide");_ok(_h.includes("Pick satellite")&&_h.includes("Review alerts"),"diagram steps");_ok(_h.includes("font-size:15.5px"),"smaller clearer font");})();
 console.log("All checks passed.");

@@ -58,3 +58,8 @@ operation, controls, gauges, anomaly injection, alerts, history and export.
 All Rights Reserved — Joel Garland / Xgo. See `LICENSE`.
 Contributions are ask-first and pull-request only; moelzy merges. See
 `CONTRIBUTING.md`.
+
+
+## Style + picture guide
+- Big transparent 3D realistic icon (`icon.webp`, AI-generated illustration) behind the title writing, spacey 3D icon buttons, smaller clearer font.
+- Labelled SVG picture diagram in Guide/Help: Pick satellite → Check gauges → Inject anomaly → Review alerts.
