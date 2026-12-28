@@ -1,0 +1,10 @@
+Xgo Satellite Health Monitor
+Copyright (c) Joel Garland / Xgo. All Rights Reserved.
+
+No part of this project, including source code, design, text, or assets,
+may be copied, modified, distributed, sublicensed, sold, or used in other
+works without prior written permission from Joel Garland / Xgo.
+
+This software is a simulated-telemetry educational tool only. It does not
+connect to, track, command, or predict real satellites, and no warranty is
+given that simulated values represent any real spacecraft or system.

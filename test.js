@@ -1,0 +1,124 @@
+"use strict";
+const fs=require("fs"),path=require("path");
+const dir=__dirname;
+let pass=0,fail=0;const failures=[];
+function ok(cond,name){if(cond){pass++;}else{fail++;failures.push(name);console.log("FAIL: "+name);}}
+function has(text,needle,name){ok(text.includes(needle),name+" — missing: "+needle);}
+
+const expected=["index.html","README.md","LICENSE","CODEOWNERS","CONTRIBUTING.md","BRANCH-PROTECTION.md","CODE_OF_CONDUCT.md","test.js"];
+const files=fs.readdirSync(dir).sort();
+ok(files.length===8,"exactly 8 files");
+expected.forEach(f=>ok(files.includes(f),"file exists: "+f));
+expected.forEach(f=>ok(fs.statSync(path.join(dir,f)).size>50,"file non-trivial: "+f));
+
+const html=fs.readFileSync(path.join(dir,"index.html"),"utf8");
+const readme=fs.readFileSync(path.join(dir,"README.md"),"utf8");
+const license=fs.readFileSync(path.join(dir,"LICENSE"),"utf8");
+const owners=fs.readFileSync(path.join(dir,"CODEOWNERS"),"utf8");
+const contrib=fs.readFileSync(path.join(dir,"CONTRIBUTING.md"),"utf8");
+const branch=fs.readFileSync(path.join(dir,"BRANCH-PROTECTION.md"),"utf8");
+const conduct=fs.readFileSync(path.join(dir,"CODE_OF_CONDUCT.md"),"utf8");
+
+// Identity, price, honesty
+["Xgo Satellite Health Monitor","v1000.0","US$19","Simulated telemetry only","No real satellite connection","no prediction claim","Offline / local only","Joel Garland","All Rights Reserved"].forEach(s=>has(html,s,"html identity/honesty"));
+["v1000.0","US$19","Simulated telemetry only","no prediction claim","node test.js"].forEach(s=>has(readme,s,"readme"));
+has(license,"All Rights Reserved","license");has(license,"Joel Garland / Xgo","license owner");
+has(owners,"@moelzy","codeowners");has(owners,"moelzy","codeowners name");
+["Ask first","pull request only","moelzy merges","offline"].forEach(s=>has(contrib,s,"contributing"));
+["pull request","moelzy merges","force pushes"].forEach(s=>has(branch,s,"branch protection"));
+["respect","simulated telemetry only","moelzy"].forEach(s=>has(conduct,s,"code of conduct"));
+
+// Offline: no external anything in the app
+const ext="htt"+"p";
+ok(!html.includes(ext+"://")&&!html.includes(ext+"s://"),"no external URLs");
+ok(!/<script[^>]+src=/i.test(html),"no external scripts");
+ok(!/<link\b/i.test(html),"no link tags");
+ok(!/<img\b/i.test(html),"no images");
+ok(!/@import/i.test(html),"no css import");
+const css=(html.match(/<style>([\s\S]*?)<\/style>/)||["",""])[1];
+ok(!/url\s*\(/i.test(css),"no css url()");
+ok(!/fetch\s*\(/.test(html),"no fetch");
+ok(!/XMLHttpRequest/.test(html),"no XHR");
+ok(!/WebSocket/.test(html),"no websocket");
+ok(!/sendBeacon/.test(html),"no beacon");
+
+// Structure: rail, sections, phone-first
+has(html,'class="rail"',"left icon rail");
+has(html,"overflow-y:auto","rail scrolls");
+has(html,"grid-template-columns:58px","rail column layout");
+has(html,'name="viewport"',"viewport meta");
+has(html,"100dvh","full-height rail");
+["overview","fleet","gauges","anomaly","alerts","history","export","help"].forEach(v=>{
+  has(html,`data-view="${v}"`,"rail button "+v);
+  has(html,`id="sec-${v}"`,"section "+v);
+});
+has(html,"scrollIntoView","rail navigation works");
+has(html,"@media(min-width:700px)","responsive breakpoint");
+
+// Fleet
+["XGO-LEO-01","XGO-LEO-02","XGO-POLAR-03","XGO-GEO-04","XGO-MEO-05","XGO-CUBE-06"].forEach(s=>has(html,s,"satellite "+s));
+["Low Earth orbit","Polar orbit","Geostationary orbit","Medium Earth orbit","CubeSat"].forEach(s=>has(html,s,"orbit "+s));
+["fleetSearch","sortSelect","fleetList","fleetStatus"].forEach(id=>has(html,`id="${id}"`,"fleet control "+id));
+has(html,'addEventListener("input",renderFleet)',"search wired");
+has(html,'addEventListener("change",renderFleet)',"sort wired");
+has(html,"data-sat","satellite select buttons");
+
+// Gauges + health
+["Battery","Temperature","Signal","Fuel"].forEach(s=>has(html,s,"gauge "+s));
+["valBattery","valTemp","valSignal","valFuel","fillBattery","fillTemp","fillSignal","fillFuel","healthScore","healthLabel","selectedName","selectedMeta"].forEach(id=>has(html,`id="${id}"`,"gauge id "+id));
+has(html,"function health(","health function");
+has(html,"battery*.30","health battery weight");has(html,"signal*.25","health signal weight");has(html,"fuel*.20","health fuel weight");
+["Healthy","Watch","Degraded","Critical"].forEach(s=>has(html,s,"health label "+s));
+has(html,'id="threshInput"',"threshold slider");has(html,'id="threshOut"',"threshold output");
+
+// Controls: every button wired
+["btnTick","btnAuto","btnReset","btnExport","btnCopy","btnClearAlerts","btnClearLog","btnDemo"].forEach(id=>{
+  has(html,`id="${id}"`,"button "+id);
+  has(html,`$("`+id+`").addEventListener("click"`,"button wired "+id);
+});
+["battery","thermal","signal","fuel","flare","recover"].forEach(a=>has(html,`data-anomaly="${a}"`,"anomaly button "+a));
+has(html,"function inject(","inject function");has(html,"function simulateTick(","tick function");
+has(html,"function resetSim(","reset function");has(html,"setInterval(simulateTick,1200)","auto run interval");
+has(html,"clearInterval(autoTimer)","auto run stops");
+has(html,"Solar flare","solar flare copy");has(html,"Recover / clear fault","recover copy");
+has(html,'id="anomalyStatus"',"anomaly status");
+
+// Alerts, log, stats
+["alertsList","logBox","tickCount","fleetAvg","alertCount","anomalyCount"].forEach(id=>has(html,`id="${id}"`,"alerts/stat id "+id));
+has(html,"function addAlert(","addAlert");has(html,"battery low","battery alert");
+has(html,"temperature high","temp alert");has(html,"signal weak","signal alert");has(html,"fuel low","fuel alert");
+has(html,"below threshold","threshold alert");
+
+// History
+["historyBars","historyCanvas","historySummary"].forEach(id=>has(html,`id="${id}"`,"history id "+id));
+has(html,"function renderHistory(","renderHistory");has(html,"getContext","canvas chart drawn");
+has(html,"history.slice(-40)","history capped");
+
+// Export
+["exportBox","exportStatus"].forEach(id=>has(html,`id="${id}"`,"export id "+id));
+has(html,"function exportData(","exportData");has(html,"JSON.stringify(exportData(),null,2)","JSON stringify");
+has(html,"xgo-satellite-health-monitor.json","download filename");
+has(html,"navigator.clipboard.writeText","copy to clipboard");
+has(html,"simulated:true","export marks simulated");
+
+// Safety of rendering / ids unique
+const ids=[...html.matchAll(/ id="([^"]+)"/g)].map(m=>m[1]);
+ok(new Set(ids).size===ids.length,"all ids unique ("+ids.length+" ids)");
+ok(ids.length>=30,"at least 30 ids");
+const buttons=(html.match(/<button/g)||[]).length;
+ok(buttons>=20,"at least 20 buttons ("+buttons+")");
+ok(html.trimEnd().endsWith("</html>"),"html closes");
+has(html,'"use strict"',"strict mode");
+has(html,"resetSim();","initialises on load");
+
+// Logic sanity (mirror of health weights)
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const health=s=>Math.round(clamp(s.battery*.30+clamp(100-Math.abs(s.temp-22)*3.2,0,100)*.25+s.signal*.25+s.fuel*.20,0,100));
+ok(health({battery:100,temp:22,signal:100,fuel:100})===100,"perfect health = 100");
+ok(health({battery:0,temp:70,signal:0,fuel:0})<10,"dead satellite health near 0");
+ok(health({battery:88,temp:21,signal:92,fuel:76})>80,"LEO-01 starts healthy");
+ok(health({battery:59,temp:34,signal:69,fuel:44})<health({battery:88,temp:21,signal:92,fuel:76}),"CubeSat weaker than LEO-01");
+
+console.log(`\nXgo Satellite Health Monitor v1000.0 — ${pass} passed, ${fail} failed, ${pass+fail} total`);
+if(fail){console.log("Failures:\n- "+failures.join("\n- "));process.exit(1);}
+console.log("All checks passed.");

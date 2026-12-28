@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xgo Satellite Health Monitor v1000.0</title>
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#050a08;color:#d8ffe9;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+a{color:#7dffb2}button,input,select,textarea{font:inherit}
+.layout{display:grid;grid-template-columns:58px minmax(0,1fr);min-height:100dvh}
+/* Left scrolling icon rail */
+.rail{position:sticky;top:0;height:100dvh;overflow-y:auto;overflow-x:hidden;background:#08120d;border-right:1px solid #1d4d33;padding:10px 6px;display:flex;flex-direction:column;gap:8px;scrollbar-width:thin}
+.rail::-webkit-scrollbar{width:4px}.rail::-webkit-scrollbar-thumb{background:#1d4d33}
+.logo{width:44px;height:44px;border:1px solid #2eff8b;border-radius:12px;display:grid;place-items:center;font-size:22px;color:#2eff8b;background:#0a1f14;flex:0 0 auto}
+.rail button{width:44px;min-height:48px;border:1px solid #1d4d33;background:#0a1a11;color:#b9ffd2;border-radius:12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:18px;flex:0 0 auto}
+.rail button span{font-size:8px;letter-spacing:.04em;text-transform:uppercase}
+.rail button.active,.rail button:hover{border-color:#2eff8b;color:#03130a;background:#2eff8b}
+main{padding:16px 14px 44px;max-width:980px;width:100%;margin:0 auto;min-width:0}
+.badge{display:inline-block;border:1px solid #2eff8b;color:#2eff8b;padding:4px 8px;border-radius:999px;font-size:12px}
+h1{font-size:clamp(28px,7vw,46px);line-height:1.02;margin:12px 0 8px;color:#f2fff6}
+h2{font-size:19px;margin:0 0 12px;color:#2eff8b}h3{margin:0 0 8px}
+p,li{line-height:1.55;color:#b9d9c6}.small{font-size:13px}.price{font-size:22px;color:#ffe27a;font-weight:700}
+.card{background:#08130d;border:1px solid #1d4d33;border-radius:16px;padding:16px;margin:14px 0;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.warn{border-color:#8a6d1d;background:#171106;color:#ffe9a8}
+.grid{display:grid;grid-template-columns:1fr;gap:12px}@media(min-width:700px){.grid{grid-template-columns:repeat(2,1fr)}.grid4{grid-template-columns:repeat(4,1fr)}}
+.stat{background:#0a1a11;border:1px solid #1d4d33;border-radius:14px;padding:14px}.stat b{font-size:28px;display:block;color:#fff}
+.btnrow{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0}
+button.action,button.anomaly{background:#2eff8b;color:#03130a;border:0;border-radius:999px;padding:11px 15px;font-weight:700;cursor:pointer}
+button.secondary{background:#10251a;color:#d8ffe9;border:1px solid #2b6b47}
+button.danger{background:#ffb02e;color:#1a0e00}button.anomaly{background:#172b1f;color:#ffe9a8;border:1px solid #8a6d1d}
+button:active{transform:translateY(1px)}
+label{display:block;margin:10px 0 6px;color:#b9ffd2;font-size:13px}
+input,select,textarea{width:100%;background:#04100a;color:#eafff1;border:1px solid #2b6b47;border-radius:10px;padding:11px}
+textarea{min-height:150px;resize:vertical}
+.fleet{display:grid;gap:10px}@media(min-width:700px){.fleet{grid-template-columns:repeat(2,1fr)}}
+.sat{text-align:left;background:#0a1a11;color:#d8ffe9;border:1px solid #1d4d33;border-radius:14px;padding:13px;cursor:pointer;width:100%}
+.sat.selected{border-color:#2eff8b;outline:2px solid rgba(46,255,139,.25)}
+.sat b{color:#fff}.pill{display:inline-block;padding:2px 7px;border-radius:999px;border:1px solid #2b6b47;font-size:11px;margin-left:6px}
+.ok{color:#2eff8b}.watch{color:#ffe27a}.crit{color:#ff7a7a}
+.gauge{margin:14px 0}.gauge-head{display:flex;justify-content:space-between;gap:10px}
+.bar{height:16px;background:#12241a;border:1px solid #1d4d33;border-radius:999px;overflow:hidden;margin-top:6px}
+.fill{height:100%;width:50%;background:linear-gradient(90deg,#159a55,#2eff8b);transition:width .35s}
+.fill.temp{background:linear-gradient(90deg,#2eff8b,#ffe27a,#ff7a7a)}
+.health{font-size:58px;font-weight:800;color:#2eff8b;line-height:1}
+#historyBars{display:flex;align-items:flex-end;gap:4px;height:130px;border:1px solid #1d4d33;border-radius:12px;padding:10px;background:#04100a;overflow-x:auto}
+.hbar{flex:1 0 12px;background:#2eff8b;border-radius:5px 5px 0 0;min-height:4px;position:relative}
+.hbar.low{background:#ff7a7a}.hbar.mid{background:#ffe27a}
+canvas{width:100%;height:140px;background:#04100a;border:1px solid #1d4d33;border-radius:12px}
+ul{padding-left:20px}.alert{border-left:4px solid #ffe27a;padding:8px 10px;background:#101a0d;margin:8px 0;border-radius:8px}
+.alert.critical{border-color:#ff7a7a}.alert.info{border-color:#2eff8b}
+#logBox{background:#020604;border:1px solid #1d4d33;border-radius:12px;padding:12px;min-height:130px;max-height:260px;overflow:auto;white-space:pre-wrap;font-size:13px;line-height:1.5}
+footer{color:#7fae90;font-size:13px;padding:20px 0}
+:focus-visible{outline:3px solid #ffe27a;outline-offset:2px}
+
+/* Transparent satellite background art (inline SVG, no external images) */
+.sat-bg{position:fixed;right:-10vw;top:4vh;width:min(88vw,640px);height:auto;opacity:.17;pointer-events:none;z-index:0;user-select:none}
+main,.layout{position:relative;z-index:1}
+.card,header.top,.stat,.item,.packet,.qitem{background-color:color-mix(in srgb,var(--panel,#0a1622) 88%,transparent)}
+@media(max-width:640px){.sat-bg{right:-28vw;top:2vh;width:105vw;opacity:.11}}
+@media print{.sat-bg{display:none}}
+
+/* SUPER TECH layer */
+body{background-image:radial-gradient(circle at 18% 12%,rgba(56,189,248,.16),transparent 34%),radial-gradient(circle at 88% 8%,rgba(52,211,153,.12),transparent 30%),radial-gradient(rgba(186,230,253,.55) 1px,transparent 1.4px),radial-gradient(rgba(125,211,252,.35) 1px,transparent 1.4px),linear-gradient(rgba(56,189,248,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(56,189,248,.055) 1px,transparent 1px);background-size:auto,auto,110px 110px,170px 170px,44px 44px,44px 44px;background-position:0 0,0 0,12px 20px,70px 90px,0 0,0 0;background-attachment:fixed}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:30;background:repeating-linear-gradient(0deg,rgba(125,211,252,.028) 0 1px,transparent 1px 4px);mix-blend-mode:screen}
+.sat-bg{filter:drop-shadow(0 0 18px rgba(56,189,248,.55)) drop-shadow(0 0 42px rgba(52,211,153,.25));animation:satFloat 9s ease-in-out infinite alternate}
+@keyframes satFloat{from{transform:translateY(-6px) rotate(-1deg)}to{transform:translateY(10px) rotate(1.2deg)}}
+.hud{position:fixed;inset:10px;pointer-events:none;z-index:25}
+.hud i{position:absolute;width:34px;height:34px;border:2px solid rgba(56,189,248,.65);filter:drop-shadow(0 0 6px rgba(56,189,248,.8))}
+.hud i:nth-child(1){left:64px;top:0;border-right:0;border-bottom:0}
+.hud i:nth-child(2){right:0;top:0;border-left:0;border-bottom:0}
+.hud i:nth-child(3){left:64px;bottom:0;border-right:0;border-top:0}
+.hud i:nth-child(4){right:0;bottom:0;border-left:0;border-top:0}
+h1{text-shadow:0 0 14px rgba(56,189,248,.55),0 0 34px rgba(52,211,153,.25);letter-spacing:.01em}
+.card,header.top,.stat,.item,.packet,.qitem{box-shadow:0 0 0 1px rgba(56,189,248,.08),0 0 22px rgba(56,189,248,.10),inset 0 0 24px rgba(56,189,248,.035)}
+button{transition:box-shadow .18s,transform .18s}
+button:hover,button:focus-visible{box-shadow:0 0 16px rgba(56,189,248,.45)}
+@media(max-width:640px){.hud{inset:6px}.hud i{width:22px;height:22px}.hud i:nth-child(1),.hud i:nth-child(3){left:60px}body::after{background:repeating-linear-gradient(0deg,rgba(125,211,252,.02) 0 1px,transparent 1px 5px)}}
+@media(prefers-reduced-motion:reduce){.sat-bg{animation:none}}
+@media print{.hud,body::after{display:none}body{background:#fff}}
+</style>
+</head>
+<body>
+<div class="hud" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+<svg class="sat-bg" viewBox="0 0 640 420" aria-hidden="true" focusable="false">
+<ellipse cx="320" cy="215" rx="300" ry="118" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="8 10" transform="rotate(-14 320 215)"/>
+<g fill="#bae6fd"><circle cx="70" cy="55" r="3"/><circle cx="150" cy="30" r="2"/><circle cx="540" cy="45" r="3"/><circle cx="590" cy="150" r="2"/><circle cx="95" cy="340" r="2"/><circle cx="500" cy="365" r="3"/><circle cx="410" cy="70" r="2"/><circle cx="230" cy="375" r="2"/></g>
+<g transform="rotate(-14 320 210)">
+<rect x="55" y="165" width="185" height="92" rx="8" fill="#0ea5e9" stroke="#7dd3fc" stroke-width="3"/>
+<rect x="400" y="165" width="185" height="92" rx="8" fill="#0ea5e9" stroke="#7dd3fc" stroke-width="3"/>
+<g stroke="#e0f2fe" stroke-width="2"><path d="M101 165v92M147 165v92M193 165v92M55 211h185M446 165v92M492 165v92M538 165v92M400 211h185"/></g>
+<rect x="240" y="185" width="160" height="52" rx="8" fill="#164e63" stroke="#7dd3fc" stroke-width="3"/>
+<rect x="272" y="140" width="96" height="140" rx="16" fill="#e2e8f0" stroke="#38bdf8" stroke-width="4"/>
+<rect x="292" y="162" width="56" height="42" rx="8" fill="#f59e0b"/>
+<circle cx="320" cy="238" r="18" fill="#0f172a" stroke="#38bdf8" stroke-width="4"/><circle cx="320" cy="238" r="7" fill="#38bdf8"/>
+<path d="M320 140v-48" stroke="#e2e8f0" stroke-width="6" stroke-linecap="round"/><circle cx="320" cy="84" r="10" fill="#fbbf24"/>
+<path d="M368 262q58 34 34 84q-62-8-78-52" fill="#cbd5e1" stroke="#38bdf8" stroke-width="3"/>
+</g>
+<g fill="none" stroke="#34d399" stroke-width="5" stroke-linecap="round"><path d="M430 320q42 42 0 86"/><path d="M462 300q66 66 0 126"/></g>
+<ellipse cx="320" cy="215" rx="262" ry="96" fill="none" stroke="#34d399" stroke-width="2" opacity=".7" transform="rotate(10 320 215)"/><ellipse cx="320" cy="215" rx="205" ry="150" fill="none" stroke="#22d3ee" stroke-width="1.5" stroke-dasharray="3 9" opacity=".6" transform="rotate(-28 320 215)"/></svg>
+
+<div class="layout">
+<nav class="rail" aria-label="Sections">
+<div class="logo" aria-hidden="true">🛰</div>
+<button data-view="overview" class="active">⌂<span>Home</span></button>
+<button data-view="fleet">🛰<span>Fleet</span></button>
+<button data-view="gauges">◉<span>Gauges</span></button>
+<button data-view="anomaly">⚠<span>Inject</span></button>
+<button data-view="alerts">🔔<span>Alerts</span></button>
+<button data-view="history">▥<span>History</span></button>
+<button data-view="export">⇩<span>Export</span></button>
+<button data-view="help">?<span>Help</span></button>
+<button data-view="overview">↺<span>Top</span></button>
+</nav>
+
+<main>
+<header id="sec-overview">
+<span class="badge">Xgo • v1000.0 • Offline / local only</span>
+<h1>Xgo Satellite Health Monitor</h1>
+<p>A phone-first dark terminal for learning satellite telemetry: a simulated fleet, live-looking gauges, anomaly injection, alerts, health scoring and history — all generated in your browser.</p>
+<p class="price">US$19</p>
+<div class="card warn"><strong>Honest limits:</strong> Simulated telemetry only. No real satellite connection, no real tracking, no real command uplink, and no prediction claim. Values are a local simulation for education and interface testing.</div>
+<div class="btnrow">
+<button class="action" id="btnTick">▶ Simulate 1 tick</button>
+<button class="action secondary" id="btnAuto">Auto run: OFF</button>
+<button class="action secondary" id="btnReset">Reset simulation</button>
+</div>
+<div class="grid grid4">
+<div class="stat"><span>Tick</span><b id="tickCount">0</b></div>
+<div class="stat"><span>Fleet avg health</span><b id="fleetAvg">—</b></div>
+<div class="stat"><span>Active alerts</span><b id="alertCount">0</b></div>
+<div class="stat"><span>Anomalies injected</span><b id="anomalyCount">0</b></div>
+</div>
+</header>
+
+<section class="card" id="sec-fleet">
+<h2>Simulated satellite fleet</h2>
+<label for="fleetSearch">Search fleet</label>
+<input id="fleetSearch" type="search" placeholder="Type LEO, GEO, polar…">
+<label for="sortSelect">Sort fleet</label>
+<select id="sortSelect">
+<option value="name">Name</option><option value="health">Health (lowest first)</option><option value="battery">Battery (lowest first)</option>
+</select>
+<p class="small" id="fleetStatus">6 simulated satellites. Tap one to inspect it.</p>
+<div class="fleet" id="fleetList"></div>
+</section>
+
+<section class="card" id="sec-gauges">
+<h2>Telemetry gauges</h2>
+<h3 id="selectedName">XGO-LEO-01</h3>
+<p class="small" id="selectedMeta">Low Earth orbit • simulated</p>
+<div class="grid">
+<div>
+<div class="health" id="healthScore">—</div>
+<p>Health score / 100 — <strong id="healthLabel">Calculating</strong></p>
+<p class="small">Score blends battery, temperature safety, signal and fuel. It is a simulation score, not a real spacecraft assessment.</p>
+<label for="threshInput">Alert threshold (health below): <output id="threshOut">65</output></label>
+<input id="threshInput" type="range" min="30" max="90" value="65">
+</div>
+<div>
+<div class="gauge"><div class="gauge-head"><span>🔋 Battery</span><strong id="valBattery">—</strong></div><div class="bar"><div class="fill" id="fillBattery"></div></div></div>
+<div class="gauge"><div class="gauge-head"><span>🌡 Temperature</span><strong id="valTemp">—</strong></div><div class="bar"><div class="fill temp" id="fillTemp"></div></div></div>
+<div class="gauge"><div class="gauge-head"><span>📶 Signal</span><strong id="valSignal">—</strong></div><div class="bar"><div class="fill" id="fillSignal"></div></div></div>
+<div class="gauge"><div class="gauge-head"><span>⛽ Fuel / propellant</span><strong id="valFuel">—</strong></div><div class="bar"><div class="fill" id="fillFuel"></div></div></div>
+</div>
+</div>
+</section>
+
+<section class="card" id="sec-anomaly">
+<h2>Anomaly injection</h2>
+<p>Inject a simulated fault into the selected satellite, then run ticks and watch gauges, health and alerts respond. Solar flare affects the whole simulated fleet.</p>
+<div class="btnrow">
+<button class="anomaly" data-anomaly="battery">Battery drain</button>
+<button class="anomaly" data-anomaly="thermal">Thermal spike</button>
+<button class="anomaly" data-anomaly="signal">Signal drop</button>
+<button class="anomaly" data-anomaly="fuel">Fuel leak</button>
+<button class="anomaly" data-anomaly="flare">Solar flare (fleet)</button>
+<button class="action" data-anomaly="recover">Recover / clear fault</button>
+</div>
+<p id="anomalyStatus">No active fault on selected satellite.</p>
+</section>
+
+<section class="card" id="sec-alerts">
+<h2>Alerts</h2>
+<div id="alertsList"><p>No alerts yet. Run a tick or inject an anomaly.</p></div>
+<div class="btnrow"><button class="action secondary" id="btnClearAlerts">Clear alerts</button></div>
+<h3>Terminal log</h3>
+<div id="logBox" aria-live="polite"></div>
+<div class="btnrow"><button class="action secondary" id="btnClearLog">Clear log</button></div>
+</section>
+
+<section class="card" id="sec-history">
+<h2>Health history</h2>
+<p class="small">Selected satellite health per tick. Bars and chart are drawn locally from simulation history.</p>
+<div id="historyBars" aria-label="Health history bars"></div>
+<p class="small" id="historySummary">No history yet — run a tick.</p>
+<canvas id="historyCanvas" width="700" height="220" aria-label="Health history chart"></canvas>
+</section>
+
+<section class="card" id="sec-export">
+<h2>Export JSON</h2>
+<p>Export the current simulated fleet, alerts and history as JSON. The file is created locally in your browser.</p>
+<div class="btnrow">
+<button class="action" id="btnExport">Export JSON</button>
+<button class="action secondary" id="btnCopy">Copy JSON</button>
+</div>
+<label for="exportBox">Export preview</label>
+<textarea id="exportBox" readonly placeholder="Press Export JSON or Copy JSON…"></textarea>
+<p class="small" id="exportStatus"></p>
+</section>
+
+<section class="card" id="sec-help">
+<h2>Help &amp; honest scope</h2>
+<ul>
+<li><strong>What it is:</strong> an offline educational simulator with a simulated satellite fleet.</li>
+<li><strong>What it is not:</strong> it does not connect to, track, command or predict real satellites.</li>
+<li><strong>Privacy:</strong> offline/local only — no external scripts, no network calls, no accounts.</li>
+<li><strong>Try this:</strong> select a satellite → inject Thermal spike → Auto run → watch alerts → Recover → Export JSON.</li>
+<li><strong>Price:</strong> US$19. Version v1000.0.</li>
+</ul>
+<div class="btnrow"><button class="action secondary" id="btnDemo">Run guided demo tick</button></div>
+</section>
+
+<footer>© Joel Garland / Xgo. All Rights Reserved. Xgo Satellite Health Monitor v1000.0 — simulated telemetry only.</footer>
+</main>
+</div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const round1=v=>Math.round(v*10)/10;
+const initialFleet=[
+{id:"XGO-LEO-01",orbit:"Low Earth orbit",battery:88,temp:21,signal:92,fuel:76,fault:null},
+{id:"XGO-LEO-02",orbit:"Low Earth orbit",battery:74,temp:27,signal:81,fuel:63,fault:null},
+{id:"XGO-POLAR-03",orbit:"Polar orbit",battery:92,temp:12,signal:77,fuel:84,fault:null},
+{id:"XGO-GEO-04",orbit:"Geostationary orbit",battery:67,temp:31,signal:95,fault:null,fuel:58},
+{id:"XGO-MEO-05",orbit:"Medium Earth orbit",battery:81,temp:24,signal:86,fuel:71,fault:null},
+{id:"XGO-CUBE-06",orbit:"CubeSat • Low Earth orbit",battery:59,temp:34,signal:69,fuel:44,fault:null}
+];
+let fleet=[],selectedId="XGO-LEO-01",tick=0,alerts=[],history=[],anomalyTotal=0,autoTimer=null,threshold=65;
+function health(s){
+  const tempScore=clamp(100-Math.abs(s.temp-22)*3.2,0,100);
+  return Math.round(clamp(s.battery*.30+tempScore*.25+s.signal*.25+s.fuel*.20,0,100));
+}
+function labelFor(h){return h>=80?"Healthy":h>=65?"Watch":h>=45?"Degraded":"Critical"}
+function classFor(h){return h>=80?"ok":h>=65?"watch":"crit"}
+function selected(){return fleet.find(s=>s.id===selectedId)||fleet[0]}
+function log(msg){const box=$("logBox");box.textContent+=`[tick ${tick}] ${msg}\n`;box.scrollTop=box.scrollHeight}
+function addAlert(level,msg){
+  alerts.unshift({tick,level,message:msg,time:new Date().toISOString()});
+  alerts=alerts.slice(0,40);renderAlerts();
+}
+function renderAlerts(){
+  $("alertCount").textContent=alerts.length;
+  $("alertsList").innerHTML=alerts.length?alerts.map(a=>`<div class="alert ${a.level}"><strong>${a.level.toUpperCase()}</strong> • tick ${a.tick}<br>${a.message}</div>`).join(""):"<p>No alerts yet. Run a tick or inject an anomaly.</p>";
+}
+function renderFleet(){
+  const q=$("fleetSearch").value.trim().toLowerCase(),sort=$("sortSelect").value;
+  let list=fleet.filter(s=>(s.id+" "+s.orbit).toLowerCase().includes(q));
+  if(sort==="health")list=[...list].sort((a,b)=>health(a)-health(b));
+  if(sort==="battery")list=[...list].sort((a,b)=>a.battery-b.battery);
+  if(sort==="name")list=[...list].sort((a,b)=>a.id.localeCompare(b.id));
+  $("fleetStatus").textContent=`${list.length} of ${fleet.length} simulated satellites shown. Tap one to inspect it.`;
+  $("fleetList").innerHTML=list.length?list.map(s=>{const h=health(s);return `<button class="sat ${s.id===selectedId?"selected":""}" data-sat="${s.id}"><b>${s.id}</b><span class="pill ${classFor(h)}">${labelFor(h)} ${h}</span><br><span class="small">${s.orbit}${s.fault?" • fault: "+s.fault:""}</span><br><span class="small">Battery ${round1(s.battery)}% • Signal ${round1(s.signal)}% • Fuel ${round1(s.fuel)}%</span></button>`}).join(""):"<p>No satellites match your search.</p>";
+  document.querySelectorAll("[data-sat]").forEach(b=>b.addEventListener("click",()=>{selectedId=b.dataset.sat;history=[];log("Selected "+selectedId);renderAll()}));
+}
+function renderGauges(){
+  const s=selected(),h=health(s);
+  $("selectedName").textContent=s.id;
+  $("selectedMeta").textContent=s.orbit+" • simulated"+(s.fault?" • active fault: "+s.fault:" • no active fault");
+  $("healthScore").textContent=h;$("healthScore").style.color=h>=80?"#2eff8b":h>=65?"#ffe27a":"#ff7a7a";
+  $("healthLabel").textContent=labelFor(h);
+  $("valBattery").textContent=round1(s.battery)+"%";$("fillBattery").style.width=clamp(s.battery,0,100)+"%";
+  $("valTemp").textContent=round1(s.temp)+" °C";$("fillTemp").style.width=clamp((s.temp+20)/90*100,0,100)+"%";
+  $("valSignal").textContent=round1(s.signal)+"%";$("fillSignal").style.width=clamp(s.signal,0,100)+"%";
+  $("valFuel").textContent=round1(s.fuel)+"%";$("fillFuel").style.width=clamp(s.fuel,0,100)+"%";
+  $("anomalyStatus").textContent=s.fault?`Active fault on ${s.id}: ${s.fault}. Run ticks to see it develop, or Recover.`:"No active fault on selected satellite.";
+  $("tickCount").textContent=tick;
+  $("fleetAvg").textContent=Math.round(fleet.reduce((a,x)=>a+health(x),0)/fleet.length);
+  $("anomalyCount").textContent=anomalyTotal;
+}
+function renderHistory(){
+  $("historyBars").innerHTML=history.length?history.map(h=>`<div class="hbar ${h<45?"low":h<65?"mid":""}" style="height:${Math.max(4,h)}%" title="${h}"></div>`).join(""):"<p class='small'>No bars yet</p>";
+  $("historySummary").textContent=history.length?`History: ${history.length} ticks • latest ${history[history.length-1]} • min ${Math.min(...history)} • max ${Math.max(...history)}`:"No history yet — run a tick.";
+  const c=$("historyCanvas"),ctx=c.getContext("2d");ctx.clearRect(0,0,c.width,c.height);
+  ctx.strokeStyle="#1d4d33";ctx.lineWidth=1;
+  for(let i=1;i<4;i++){ctx.beginPath();ctx.moveTo(0,c.height*i/4);ctx.lineTo(c.width,c.height*i/4);ctx.stroke()}
+  if(history.length>1){ctx.strokeStyle="#2eff8b";ctx.lineWidth=4;ctx.beginPath();history.forEach((h,i)=>{const x=i/(history.length-1)*(c.width-30)+15,y=c.height-15-(h/100)*(c.height-30);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke()}
+}
+function renderAll(){renderFleet();renderGauges();renderAlerts();renderHistory()}
+function drift(s){
+  s.battery=clamp(s.battery+(Math.random()*2.4-1.0),0,100);
+  s.temp=clamp(s.temp+(Math.random()*2.2-1.1)+(22-s.temp)*0.03,-20,70);
+  s.signal=clamp(s.signal+(Math.random()*3-1.4),0,100);
+  s.fuel=clamp(s.fuel-Math.random()*0.08,0,100);
+  if(s.fault==="battery")s.battery=clamp(s.battery-6,0,100);
+  if(s.fault==="thermal")s.temp=clamp(s.temp+7,0,70);
+  if(s.fault==="signal")s.signal=clamp(s.signal-9,0,100);
+  if(s.fault==="fuel")s.fuel=clamp(s.fuel-5,0,100);
+  if(s.fault==="flare"){s.signal=clamp(s.signal-4,0,100);s.temp=clamp(s.temp+3,0,70);s.battery=clamp(s.battery-2,0,100)}
+}
+function simulateTick(){
+  tick++;fleet.forEach(drift);
+  const s=selected(),h=health(s);history.push(h);history=history.slice(-40);
+  if(h<threshold)addAlert(h<45?"critical":"warning",`${s.id} health ${h} is below threshold ${threshold} (${labelFor(h)}).`);
+  if(s.battery<25)addAlert("critical",`${s.id} battery low at ${round1(s.battery)}%.`);
+  if(s.temp>45)addAlert("critical",`${s.id} temperature high at ${round1(s.temp)} °C.`);
+  if(s.signal<35)addAlert("warning",`${s.id} signal weak at ${round1(s.signal)}%.`);
+  if(s.fuel<20)addAlert("warning",`${s.id} fuel low at ${round1(s.fuel)}%.`);
+  log(`Tick ${tick}: ${s.id} health ${h}, battery ${round1(s.battery)}%, temp ${round1(s.temp)}°C, signal ${round1(s.signal)}%, fuel ${round1(s.fuel)}%.`);
+  renderAll();
+}
+function inject(kind){
+  const s=selected();
+  if(kind==="recover"){
+    const had=s.fault;s.fault=null;
+    s.battery=clamp(s.battery+8,0,100);s.signal=clamp(s.signal+10,0,100);s.temp=clamp(s.temp+(22-s.temp)*0.6,-20,70);
+    addAlert("info",`${s.id} recovery action simulated${had?" — cleared "+had:""}.`);
+    log(`Recovered ${s.id}.`);renderAll();return;
+  }
+  anomalyTotal++;
+  if(kind==="flare"){fleet.forEach(x=>x.fault="flare");addAlert("warning","Solar flare simulated across the fleet: signal, temperature and battery affected.");log("Solar flare injected fleet-wide.")}
+  else{s.fault=kind;addAlert("warning",`Anomaly injected on ${s.id}: ${kind}. Run ticks to observe.`);log(`Injected ${kind} on ${s.id}.`)}
+  renderAll();
+}
+function exportData(){
+  return {product:"Xgo Satellite Health Monitor",version:"v1000.0",price:"US$19",simulated:true,disclaimer:"Simulated telemetry only. No real satellite connection or prediction claim.",exportedAt:new Date().toISOString(),tick,threshold,selected:selectedId,fleet:fleet.map(s=>({...s,health:health(s),status:labelFor(health(s))})),alerts,history};
+}
+function doExport(download){
+  const text=JSON.stringify(exportData(),null,2);$("exportBox").value=text;
+  if(download){
+    const blob=new Blob([text],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+    a.href=url;a.download="xgo-satellite-health-monitor.json";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+    $("exportStatus").textContent="JSON exported locally. Check your downloads.";
+  }else $("exportStatus").textContent="JSON ready in the preview box.";
+  log("Export JSON prepared.");return text;
+}
+function resetSim(){
+  fleet=JSON.parse(JSON.stringify(initialFleet));selectedId="XGO-LEO-01";tick=0;alerts=[];history=[];anomalyTotal=0;
+  if(autoTimer){clearInterval(autoTimer);autoTimer=null;$("btnAuto").textContent="Auto run: OFF"}
+  $("exportBox").value="";$("exportStatus").textContent="";$("logBox").textContent="";
+  log("Simulation reset. Simulated fleet ready.");addAlert("info","Simulation reset — simulated telemetry only.");renderAll();
+}
+/* Rail navigation */
+document.querySelectorAll(".rail button[data-view]").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll(".rail button").forEach(x=>x.classList.remove("active"));b.classList.add("active");
+  const el=$("sec-"+b.dataset.view);if(el)el.scrollIntoView({behavior:"smooth",block:"start"});
+}));
+$("btnTick").addEventListener("click",simulateTick);
+$("btnAuto").addEventListener("click",()=>{
+  if(autoTimer){clearInterval(autoTimer);autoTimer=null;$("btnAuto").textContent="Auto run: OFF";log("Auto run stopped.")}
+  else{autoTimer=setInterval(simulateTick,1200);$("btnAuto").textContent="Auto run: ON";log("Auto run started (1 tick / 1.2s).")}
+});
+$("btnReset").addEventListener("click",resetSim);
+$("btnClearAlerts").addEventListener("click",()=>{alerts=[];renderAlerts();log("Alerts cleared.")});
+$("btnClearLog").addEventListener("click",()=>{$("logBox").textContent="";log("Log cleared.")});
+$("btnExport").addEventListener("click",()=>doExport(true));
+$("btnCopy").addEventListener("click",async()=>{
+  const text=doExport(false);
+  try{await navigator.clipboard.writeText(text);$("exportStatus").textContent="JSON copied to clipboard."}
+  catch(e){$("exportBox").select();$("exportStatus").textContent="Copy blocked by browser — JSON is selected in the box, press copy."}
+});
+$("btnDemo").addEventListener("click",()=>{inject("thermal");simulateTick();$("sec-gauges").scrollIntoView({behavior:"smooth"});log("Guided demo: thermal spike + 1 tick. Press Recover when ready.")});
+document.querySelectorAll("[data-anomaly]").forEach(b=>b.addEventListener("click",()=>inject(b.dataset.anomaly)));
+$("fleetSearch").addEventListener("input",renderFleet);
+$("sortSelect").addEventListener("change",renderFleet);
+$("threshInput").addEventListener("input",e=>{threshold=Number(e.target.value);$("threshOut").textContent=threshold;log("Alert threshold set to "+threshold)});
+resetSim();
+</script>
+</body>
+</html>
