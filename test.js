@@ -119,6 +119,17 @@ ok(health({battery:0,temp:70,signal:0,fuel:0})<10,"dead satellite health near 0"
 ok(health({battery:88,temp:21,signal:92,fuel:76})>80,"LEO-01 starts healthy");
 ok(health({battery:59,temp:34,signal:69,fuel:44})<health({battery:88,temp:21,signal:92,fuel:76}),"CubeSat weaker than LEO-01");
 
+/* --- 3D pop-out icon rail buttons --- */
+has(html, '3D pop-out icon rail buttons', "3D rail marker");
+has(html, 'perspective:520px', "3D rail perspective");
+has(html, 'transform-style:preserve-3d', "3D rail preserve-3d");
+has(html, '@keyframes railPopIn', "3D rail pop-in animation");
+has(html, '@media(hover:hover) and (pointer:fine)', "3D rail hover only on fine pointers");
+has(html, '.rail button:active', "3D rail press animation");
+has(html, '.rail button.on,.rail button.active', "3D rail selected pop");
+has(html, 'touch-action:manipulation', "3D rail phone tap");
+has(html, '@media(prefers-reduced-motion:reduce){.rail button', "3D rail reduced motion");
+
 console.log(`\nXgo Satellite Health Monitor v1000.0 — ${pass} passed, ${fail} failed, ${pass+fail} total`);
 if(fail){console.log("Failures:\n- "+failures.join("\n- "));process.exit(1);}
 console.log("All checks passed.");
