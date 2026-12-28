@@ -178,10 +178,14 @@ has(html,"radial-gradient(1.5px","spacey: radial-gradient(1.5px");
 
 /* readable font pass */
 has(html,"Readable font pass","font: Readable font pass");
-has(html,"font-size:17px","font: font-size:17px");
-has(html,"line-height:1.65","font: line-height:1.65");
+has(html,"font-size:15.5px","font: font-size:15.5px");
+has(html,"line-height:1.55","font: line-height:1.55");
 has(html,"letter-spacing:.015em","font: letter-spacing:.015em");
-has(html,"font-size:12.5px","font: font-size:12.5px");
+has(html,"font-size:11.5px","font: font-size:11.5px");
+has(html,"font-weight:500","font: font-weight:500");
+has(html,"font-size:15px","font: font-size:15px");
+has(html,"color:#f8fbff","font: color:#f8fbff");
+has(html,"font-weight:700","font: font-weight:700");
 console.log(`\nXgo Satellite Health Monitor v1000.0 — ${pass} passed, ${fail} failed, ${pass+fail} total`);
 if(fail){console.log("Failures:\n- "+failures.join("\n- "));process.exit(1);}
 console.log("All checks passed.");
