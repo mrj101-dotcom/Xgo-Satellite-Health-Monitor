@@ -130,6 +130,58 @@ has(html, '.rail button.on,.rail button.active', "3D rail selected pop");
 has(html, 'touch-action:manipulation', "3D rail phone tap");
 has(html, '@media(prefers-reduced-motion:reduce){.rail button', "3D rail reduced motion");
 
+
+/* --- Animated realistic 3D hero (spec v1000.0) --- */
+has(html,'id="heroCanvas"',"hero canvas present");
+has(html,'class="hero3d"',"hero figure present");
+has(html,"Stylised simulation","hero labelled stylised simulation");
+has(html,"requestAnimationFrame","hero animated with rAF");
+has(html,"now-last<33","hero fps capped ~30");
+has(html,"Math.min(window.devicePixelRatio||1,1.5)","hero DPR capped");
+has(html,"visibilitychange","hero pauses when hidden");
+has(html,"IntersectionObserver","hero pauses off-screen");
+has(html,'matchMedia("(prefers-reduced-motion: reduce)")',"hero reduced-motion checked");
+has(html,"reduced-motion: static visual remains","hero static frame under reduced motion");
+has(html,"@media(prefers-reduced-motion:reduce){.hero3d","hero reduced-motion CSS");
+has(html,"min-height:52px","rail tap targets >=48px on phone");
+ok(!/<img\b/i.test(html),"hero uses no external images");
+has(html,"SIM FLEET","hero fleet telemetry visual");
+has(html,"Not real tracking","hero honest limit caption");
+ok((html.match(/class="ic"/g)||[]).length>=9,"rail icons wrapped for 3D depth");
+
+/* --- Hero zoom: pinch / wheel / buttons / drag pan / reset --- */
+has(html,'class="heroControls"',"hero zoom controls present");
+["in","out","reset"].forEach(z=>has(html,'data-zoom="'+z+'"',"zoom button "+z));
+["Zoom in","Zoom out","Reset view"].forEach(s=>has(html,'aria-label="'+s+'"',"zoom aria "+s));
+has(html,"touch-action:none","hero touch-action none for pinch/drag");
+has(html,'addEventListener("wheel"',"hero mouse wheel zoom");
+has(html,"{passive:false}","hero wheel preventDefault");
+has(html,'addEventListener("pointerdown"',"hero pointerdown");
+has(html,'addEventListener("pointermove"',"hero pointermove drag/pinch");
+has(html,'addEventListener("pointerup"',"hero pointerup");
+has(html,"pinch zoom","hero pinch zoom");
+has(html,"drag pan","hero drag pan");
+has(html,"function zoomAt(","hero zoomAt point zoom");
+has(html,"function resetView(","hero reset view");
+has(html,"function clampPan(","hero pan clamped");
+has(html,"view.s+=(target.s-view.s)","hero smooth zoom transform lerp");
+has(html,"Math.min(4,target.s*factor)","hero zoom max 4x clamped");
+has(html,"Pinch, scroll or use","hero zoom hint in caption");
+
+/* spacey cosmic icon buttons */
+has(html,"Spacey cosmic icon buttons","spacey: Spacey cosmic icon buttons");
+has(html,"nebula","spacey: nebula");
+has(html,"orbit ring","spacey: orbit ring");
+has(html,"starTwinkle","spacey: starTwinkle");
+has(html,"orbitRing","spacey: orbitRing");
+has(html,"radial-gradient(1.5px","spacey: radial-gradient(1.5px");
+
+/* readable font pass */
+has(html,"Readable font pass","font: Readable font pass");
+has(html,"font-size:17px","font: font-size:17px");
+has(html,"line-height:1.65","font: line-height:1.65");
+has(html,"letter-spacing:.015em","font: letter-spacing:.015em");
+has(html,"font-size:12.5px","font: font-size:12.5px");
 console.log(`\nXgo Satellite Health Monitor v1000.0 — ${pass} passed, ${fail} failed, ${pass+fail} total`);
 if(fail){console.log("Failures:\n- "+failures.join("\n- "));process.exit(1);}
 console.log("All checks passed.");
