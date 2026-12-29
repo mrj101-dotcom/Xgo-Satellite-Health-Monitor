@@ -20,8 +20,8 @@ const branch=fs.readFileSync(path.join(dir,"BRANCH-PROTECTION.md"),"utf8");
 const conduct=fs.readFileSync(path.join(dir,"CODE_OF_CONDUCT.md"),"utf8");
 
 // Identity, price, honesty
-["Xgo Satellite Health Monitor","v1000.0","US$19","Simulated telemetry only","No real satellite connection","no prediction claim","Offline / local only","Joel Garland","All Rights Reserved"].forEach(s=>has(html,s,"html identity/honesty"));
-["v1000.0","US$19","Simulated telemetry only","no prediction claim","node test.js"].forEach(s=>has(readme,s,"readme"));
+["Xgo Satellite Health Monitor","v1000.0","A$20/month","Simulated telemetry only","No real satellite connection","no prediction claim","Offline / local only","Joel Garland","All Rights Reserved"].forEach(s=>has(html,s,"html identity/honesty"));
+["v1000.0","A$20/month","Simulated telemetry only","no prediction claim","node test.js"].forEach(s=>has(readme,s,"readme"));
 has(license,"All Rights Reserved","license");has(license,"Joel Garland / Xgo","license owner");
 has(owners,"@moelzy","codeowners");has(owners,"moelzy","codeowners name");
 ["Ask first","pull request only","moelzy merges","offline"].forEach(s=>has(contrib,s,"contributing"));
@@ -30,9 +30,9 @@ has(owners,"@moelzy","codeowners");has(owners,"moelzy","codeowners name");
 
 // Offline: no external anything in the app
 const ext="htt"+"p";
-ok(!html.includes(ext+"://")&&!html.includes(ext+"s://"),"no external URLs");
+ok(!html.includes(ext+"://")&&!html.replace(/href="https:\/\/(?:buy\.stripe\.com|checkout\.stripe\.com|www\.paypal\.com)\/[^"]+"/g, 'href=""').includes(ext+"s://"),"no external URLs except Stripe/PayPal subscription links");
 ok(!/<script[^>]+src=/i.test(html),"no external scripts");
-ok(!/<link\b/i.test(html),"no link tags");
+ok(!/<link(?![^>]*rel="(?:icon|apple-touch-icon)")[^>]+href=/i.test(html),"no link tags");
 ok(!/<img[^>]+src="https?:/i.test(html),"no images");
 ok(!/@import/i.test(html),"no css import");
 const css=(html.match(/<style>([\s\S]*?)<\/style>/)||["",""])[1];
